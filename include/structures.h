@@ -15,4 +15,10 @@ typedef struct villager_s {
     mtx_t *tasks_mutex;
 } villager_t;
 
+typedef struct druid_s {
+    int pot_size;
+    int nb_refills;
+    mtx_t *tasks_mutex;
+} druid_t;
+
 #endif /* !STRUCTURES_H_ */

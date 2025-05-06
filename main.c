@@ -10,6 +10,7 @@
 #include <unistd.h>
 #include "include/structures.h"
 
+
 int help(int value)
 {
     write(2, "USAGE: ./panoramix <nb_villagers> <pot_size> <nb_fights> <nb_ref"
@@ -73,6 +74,34 @@ static int init_druid(druid_t **druid, shared_data_t *shared)
     return 0;
 }
 
+static void free_all(shared_data_t *shared, villager_t **villagers,
+    druid_t *druid)
+{
+    free(shared);
+    for (int i = 0; villagers[i] != NULL; i++)
+        free(villagers[i]);
+    free(villagers);
+    free(druid);
+}
+
+static int create_threads(int nb_villagers,
+    villager_t **villagers, druid_t *druid)
+{
+    thrd_t entities[nb_villagers + 1];
+
+    for (int i = 0; i < nb_villagers; i++) {
+        if (thrd_create(&entities[i], villager_routine,
+            villagers[i]) != thrd_success)
+            return 84;
+    }
+    if (thrd_create(&entities[nb_villagers],
+        druid_routine, druid) != thrd_success)
+        return 84;
+    for (int i = 0; i < nb_villagers + 1; i++)
+        thrd_join(entities[i], NULL);
+    return 0;
+}
+
 int main(int ac, char **av)
 {
     villager_t **villagers = NULL;
@@ -83,5 +112,9 @@ int main(int ac, char **av)
         init_villagers(&villagers, av, shared) == 84 ||
         init_druid(&druid, shared) == 84)
         return 84;
+    if (create_threads(atoi(av[1]), villagers, druid) == 84) {
+        free_all(shared, villagers, druid);
+        return 84;
+    }
     return 0;
 }

@@ -7,7 +7,8 @@
 
 .PHONY: all clean fclean re cs
 
-SRC	=
+SRC	=	src/druid.c \
+		src/villager.c \
 
 OBJ	=	$(SRC:.c=.o)
 

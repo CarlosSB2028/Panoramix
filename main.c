@@ -8,6 +8,7 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <unistd.h>
+#include "include/structures.h"
 
 int help(int value)
 {
@@ -29,9 +30,58 @@ int check_args(int ac, char **av)
     return 0;
 }
 
+static int init(shared_data_t **shared, char **av)
+{
+    *shared = malloc(sizeof(shared_data_t));
+    if (*shared == NULL)
+        return 84;
+    (*shared)->servings_left = atoi(av[2]);
+    (*shared)->pot_size = atoi(av[2]);
+    (*shared)->nb_refills = atoi(av[4]);
+    mtx_init(&(*shared)->mutex, mtx_plain);
+    sem_init(&(*shared)->druid_sem, 0, 0);
+    sem_init(&(*shared)->pot_full_sem, 0, 0);
+    return 0;
+}
+
+static int init_villagers(villager_t ***villagers, char **av,
+    shared_data_t *shared)
+{
+    int nb_villagers = atoi(av[1]);
+
+    *villagers = malloc(sizeof(villager_t *) * (nb_villagers + 1));
+    if (*villagers == NULL)
+        return 84;
+    for (int i = 0; i < nb_villagers; i++) {
+        (*villagers)[i] = malloc(sizeof(villager_t));
+        if ((*villagers)[i] == NULL)
+            return 84;
+        (*villagers)[i]->id = i;
+        (*villagers)[i]->nb_fights = atoi(av[3]);
+        (*villagers)[i]->shared = shared;
+    }
+    (*villagers)[nb_villagers] = NULL;
+    return 0;
+}
+
+static int init_druid(druid_t **druid, shared_data_t *shared)
+{
+    *druid = malloc(sizeof(druid_t));
+    if (*druid == NULL)
+        return 84;
+    (*druid)->shared = shared;
+    return 0;
+}
+
 int main(int ac, char **av)
 {
-    if (check_args(ac, av) == 84)
+    villager_t **villagers = NULL;
+    shared_data_t *shared = NULL;
+    druid_t *druid = NULL;
+
+    if (check_args(ac, av) == 84 || init(&shared, av) == 84 ||
+        init_villagers(&villagers, av, shared) == 84 ||
+        init_druid(&druid, shared) == 84)
         return 84;
     return 0;
 }

@@ -86,7 +86,7 @@ static void free_all(shared_data_t *shared, villager_t **villagers,
 
 static int threads_join(thrd_t *entities, int nb_entities, int return_value)
 {
-    for (int i = 0; i < nb_entities + 1; i++)
+    for (int i = 0; i < nb_entities; i++)
         thrd_join(entities[i], NULL);
     return return_value;
 }

@@ -29,4 +29,7 @@ typedef struct druid_s {
     shared_data_t *shared;
 } druid_t;
 
+int villager_routine(void *arg);
+int druid_routine(void *arg);
+
 #endif /* !STRUCTURES_H_ */

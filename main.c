@@ -84,6 +84,13 @@ static void free_all(shared_data_t *shared, villager_t **villagers,
     free(druid);
 }
 
+static int threads_join(thrd_t *entities, int nb_entities, int return_value)
+{
+    for (int i = 0; i < nb_entities + 1; i++)
+        thrd_join(entities[i], NULL);
+    return return_value;
+}
+
 static int create_threads(int nb_villagers,
     villager_t **villagers, druid_t *druid)
 {
@@ -92,13 +99,12 @@ static int create_threads(int nb_villagers,
     for (int i = 0; i < nb_villagers; i++) {
         if (thrd_create(&entities[i], villager_routine,
             villagers[i]) != thrd_success)
-            return 84;
+            return threads_join(entities, i, 84);
     }
     if (thrd_create(&entities[nb_villagers],
         druid_routine, druid) != thrd_success)
-        return 84;
-    for (int i = 0; i < nb_villagers + 1; i++)
-        thrd_join(entities[i], NULL);
+        return threads_join(entities, nb_villagers + 1, 84);
+    threads_join(entities, nb_villagers + 1, 0);
     return 0;
 }
 

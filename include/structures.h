@@ -8,17 +8,25 @@
 #ifndef STRUCTURES_H_
     #define STRUCTURES_H_
     #include <threads.h>
+    #include <semaphore.h>
+
+typedef struct shared_data_s {
+    int servings_left;
+    int pot_size;
+    int nb_refills;
+    mtx_t mutex;
+    sem_t druid_sem;
+    sem_t pot_full_sem;
+} shared_data_t;
 
 typedef struct villager_s {
     int id;
     int nb_fights;
-    mtx_t *tasks_mutex;
+    shared_data_t *shared;
 } villager_t;
 
 typedef struct druid_s {
-    int pot_size;
-    int nb_refills;
-    mtx_t *tasks_mutex;
+    shared_data_t *shared;
 } druid_t;
 
 #endif /* !STRUCTURES_H_ */

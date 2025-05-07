@@ -8,8 +8,8 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <unistd.h>
+#include <pthread.h>
 #include "include/structures.h"
-
 
 int help(int value)
 {
@@ -39,7 +39,7 @@ static int init(shared_data_t **shared, char **av)
     (*shared)->servings_left = atoi(av[2]);
     (*shared)->pot_size = atoi(av[2]);
     (*shared)->nb_refills = atoi(av[4]);
-    mtx_init(&(*shared)->mutex, mtx_plain);
+    pthread_mutex_init(&(*shared)->mutex, NULL);
     sem_init(&(*shared)->druid_sem, 0, 0);
     sem_init(&(*shared)->pot_full_sem, 0, 0);
     return 0;
@@ -77,7 +77,7 @@ static int init_druid(druid_t **druid, shared_data_t *shared)
 static void free_all(shared_data_t *shared, villager_t **villagers,
     druid_t *druid)
 {
-    mtx_destroy(&shared->mutex);
+    pthread_mutex_destroy(&shared->mutex);
     sem_destroy(&shared->druid_sem);
     sem_destroy(&shared->pot_full_sem);
     free(shared);
@@ -87,26 +87,25 @@ static void free_all(shared_data_t *shared, villager_t **villagers,
     free(druid);
 }
 
-static int threads_join(thrd_t *entities, int nb_entities, int return_value)
+static int threads_join(pthread_t *entities, int nb_entities, int return_value)
 {
     for (int i = 0; i < nb_entities; i++)
-        thrd_join(entities[i], NULL);
+        pthread_join(entities[i], NULL);
     return return_value;
 }
 
-static int create_threads(int nb_villagers,
-    villager_t **villagers, druid_t *druid)
+static int create_threads(int nb_villagers, villager_t **villagers,
+    druid_t *druid)
 {
-    thrd_t entities[nb_villagers + 1];
+    pthread_t entities[nb_villagers + 1];
 
-    for (int i = 0; i < nb_villagers; i++) {
-        if (thrd_create(&entities[i], villager_routine,
-            villagers[i]) != thrd_success)
+    if (pthread_create(&entities[0], NULL, druid_routine, druid) != 0)
+        return threads_join(entities, 1, 84);
+    for (int i = 1; i <= nb_villagers; i++) {
+        if (pthread_create(&entities[i], NULL, villager_routine,
+            villagers[i - 1]) != 0)
             return threads_join(entities, i, 84);
     }
-    if (thrd_create(&entities[nb_villagers],
-        druid_routine, druid) != thrd_success)
-        return threads_join(entities, nb_villagers + 1, 84);
     threads_join(entities, nb_villagers + 1, 0);
     return 0;
 }
@@ -125,5 +124,6 @@ int main(int ac, char **av)
         free_all(shared, villagers, druid);
         return 84;
     }
+    free_all(shared, villagers, druid);
     return 0;
 }

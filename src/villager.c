@@ -15,7 +15,7 @@ int villager_stop(villager_t *villager)
 int villager_refill(villager_t *villager)
 {
     shared_data_t *shared = villager->shared;
-    
+
     mtx_lock(&shared->mutex);
     if (shared->nb_refills == 0) {
         mtx_unlock(&shared->mutex);
@@ -42,7 +42,7 @@ int villager_fight(villager_t *villager)
 int villager_drink(villager_t *villager)
 {
     shared_data_t *shared = villager->shared;
-    
+
     mtx_lock(&shared->mutex);
     if (shared->servings_left > 0) {
         shared->servings_left--;
@@ -56,7 +56,6 @@ int villager_drink(villager_t *villager)
     }
     return 0;
 }
-
 
 int villager_routine(void *arg)
 {

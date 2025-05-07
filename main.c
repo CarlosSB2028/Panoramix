@@ -77,6 +77,9 @@ static int init_druid(druid_t **druid, shared_data_t *shared)
 static void free_all(shared_data_t *shared, villager_t **villagers,
     druid_t *druid)
 {
+    mtx_destroy(&shared->mutex);
+    sem_destroy(&shared->druid_sem);
+    sem_destroy(&shared->pot_full_sem);
     free(shared);
     for (int i = 0; villagers[i] != NULL; i++)
         free(villagers[i]);

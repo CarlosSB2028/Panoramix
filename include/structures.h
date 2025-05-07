@@ -9,6 +9,7 @@
     #define STRUCTURES_H_
     #include <threads.h>
     #include <semaphore.h>
+    #include <stdio.h>
 
 typedef struct shared_data_s {
     int servings_left;

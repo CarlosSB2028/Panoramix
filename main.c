@@ -74,7 +74,8 @@ static int init_druid(druid_t **druid, shared_data_t *shared)
     return 0;
 }
 
-static void free_all(shared_data_t *shared, villager_t **villagers, druid_t *druid)
+static void free_all(shared_data_t *shared, villager_t **villagers,
+    druid_t *druid)
 {
     pthread_mutex_destroy(&shared->mutex);
     sem_destroy(&shared->druid_sem);
@@ -93,14 +94,16 @@ static int threads_join(pthread_t *entities, int nb_entities, int return_value)
     return return_value;
 }
 
-static int create_threads(int nb_villagers, villager_t **villagers, druid_t *druid)
+static int create_threads(int nb_villagers, villager_t **villagers,
+    druid_t *druid)
 {
     pthread_t entities[nb_villagers + 1];
 
     if (pthread_create(&entities[0], NULL, druid_routine, druid) != 0)
         return threads_join(entities, 1, 84);
     for (int i = 1; i <= nb_villagers; i++) {
-        if (pthread_create(&entities[i], NULL, villager_routine, villagers[i - 1]) != 0)
+        if (pthread_create(&entities[i], NULL, villager_routine,
+            villagers[i - 1]) != 0)
             return threads_join(entities, i, 84);
     }
     threads_join(entities, nb_villagers + 1, 0);

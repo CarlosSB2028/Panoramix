@@ -13,7 +13,7 @@ int druid_stop(druid_t *druid)
 
     printf("Druid: I'm out of viscum. I'm going back to... zZz\n");
     pthread_mutex_lock(&shared->mutex);
-    shared->nb_refills = 0;  // Ensure no further refills are triggered
+    shared->nb_refills = 0;
     pthread_mutex_unlock(&shared->mutex);
     for (int i = 0; i < shared->villager_waiting; i++)
         sem_post(&shared->pot_full_sem);

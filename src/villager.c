@@ -9,7 +9,6 @@
 int villager_stop(villager_t *villager)
 {
     printf("Villager %d: I'm going to sleep now.\n", villager->id);
-    mtx_unlock(&villager->shared->mutex);
     return 1;
 }
 
@@ -23,7 +22,6 @@ int villager_refill(villager_t *villager)
         return villager_stop(villager);
     shared->nb_refills--;
     shared->servings_left = shared->pot_size;
-    mtx_unlock(&villager->shared->mutex);
     return 0;
 }
 
@@ -34,7 +32,6 @@ int villager_fight(villager_t *villager)
     printf("Villager %d: Take that roman scum ! Only %d left.\n",
         villager->id, villager->nb_fights);
     villager->nb_fights--;
-    mtx_unlock(&villager->shared->mutex);
     return 0;
 }
 
@@ -61,6 +58,7 @@ int villager_routine(void *arg)
     while (villager->nb_fights > 0 && villager->shared->nb_refills > 0) {
         mtx_lock(&villager->shared->mutex);
         villager_drink(villager);
+        mtx_unlock(&villager->shared->mutex);
     }
     villager_stop(villager);
     return 0;

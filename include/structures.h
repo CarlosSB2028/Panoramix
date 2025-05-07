@@ -15,6 +15,7 @@ typedef struct shared_data_s {
     int servings_left;
     int pot_size;
     int nb_refills;
+    int villager_waiting;
     mtx_t mutex;
     sem_t druid_sem;
     sem_t pot_full_sem;

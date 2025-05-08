@@ -24,7 +24,7 @@ int druid_refill(druid_t *druid)
 
     sem_wait(&shared->druid_sem);
     if (shared->nb_refills == 0 || shared->nb_villagers == 0) {
-        return druid_stop(druid);
+        return 1;
     }
     shared->nb_refills--;
     printf("Druid: Ah! Yes, yes, I'm awake! Working on it! ");
@@ -42,8 +42,8 @@ void *druid_routine(void *arg)
     printf("Druid: I'm ready... but sleepy...\n");
     sem_post(&druid->shared->pot_full_sem);
     while (1) {
-        druid_refill(druid);
-        if (druid->shared->nb_refills == 0 || druid->shared->nb_villagers == 0)
+        if (druid_refill(druid) == 1 || druid->shared->nb_refills == 0 ||
+            druid->shared->nb_villagers == 0)
             break;
     }
     druid_stop(druid);

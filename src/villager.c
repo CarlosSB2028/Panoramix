@@ -20,7 +20,6 @@ int villager_refill(villager_t *villager)
 {
     shared_data_t *shared = villager->shared;
 
-    pthread_mutex_lock(&shared->mutex);
     if (shared->nb_refills == 0) {
         pthread_mutex_unlock(&shared->mutex);
         return 1;
@@ -29,7 +28,6 @@ int villager_refill(villager_t *villager)
         villager->id);
     sem_post(&shared->druid_sem);
     sem_wait(&shared->pot_full_sem);
-    pthread_mutex_unlock(&shared->mutex);
     return 0;
 }
 
@@ -47,12 +45,14 @@ int villager_drink(villager_t *villager)
 {
     shared_data_t *shared = villager->shared;
 
+    pthread_mutex_lock(&shared->mutex);
+    printf("Villager %d: I need a drink... I see %d servings left.\n",
+        villager->id, shared->servings_left);
     if (shared->servings_left == 0) {
         if (villager_refill(villager) == 1)
             return 1;
     }
-    printf("Villager %d: I need a drink... I see %d servings left.\n",
-        villager->id, shared->servings_left);
+    pthread_mutex_unlock(&shared->mutex);
     shared->servings_left--;
     if (villager_fight(villager) == 1)
         return 1;

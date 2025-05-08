@@ -39,6 +39,8 @@ static int init(shared_data_t **shared, char **av)
     (*shared)->servings_left = atoi(av[2]);
     (*shared)->pot_size = atoi(av[2]);
     (*shared)->nb_refills = atoi(av[4]);
+    (*shared)->villager_waiting = 0;
+    (*shared)->nb_villagers = atoi(av[1]);
     pthread_mutex_init(&(*shared)->mutex, NULL);
     sem_init(&(*shared)->druid_sem, 0, 0);
     sem_init(&(*shared)->pot_full_sem, 0, 0);

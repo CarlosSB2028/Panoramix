@@ -7,7 +7,7 @@
 
 #ifndef STRUCTURES_H_
     #define STRUCTURES_H_
-    #include <pthread.h> // Remplacement de threads.h par pthread.h
+    #include <pthread.h>
     #include <semaphore.h>
     #include <stdio.h>
 
@@ -16,7 +16,8 @@ typedef struct shared_data_s {
     int pot_size;
     int nb_refills;
     int villager_waiting;
-    pthread_mutex_t mutex; // Remplacement de mtx_t par pthread_mutex_t
+    int nb_villagers;
+    pthread_mutex_t mutex;
     sem_t druid_sem;
     sem_t pot_full_sem;
 } shared_data_t;

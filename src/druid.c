@@ -45,13 +45,8 @@ void *druid_routine(void *arg)
     druid_t *druid = (druid_t *)arg;
 
     printf("Druid: I'm ready... but sleepy...\n");
-    while (1) {
-        pthread_mutex_lock(&druid->shared->mutex);
-        if (druid->shared->nb_refills == 0) {
-            pthread_mutex_unlock(&druid->shared->mutex);
-            break;
-        }
-        pthread_mutex_unlock(&druid->shared->mutex);
+    sem_post(&druid->shared->pot_full_sem);
+    while (druid->shared->nb_refills != 0) {
         druid_refill(druid);
     }
     druid_stop(druid);

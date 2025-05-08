@@ -34,9 +34,9 @@ int villager_fight(villager_t *villager)
 {
     if (villager->nb_fights == 0)
         return villager_stop(villager);
+    villager->nb_fights--;
     printf("Villager %d: Take that roman scum ! Only %d left.\n",
         villager->id, villager->nb_fights);
-    villager->nb_fights--;
     return 0;
 }
 
@@ -46,9 +46,9 @@ int villager_drink(villager_t *villager)
 
     pthread_mutex_lock(&shared->mutex);
     if (shared->servings_left > 0) {
-        shared->servings_left--;
         printf("Villager %d: I need a drink... I see %d servings left.\n",
             villager->id, shared->servings_left);
+        shared->servings_left--;
         pthread_mutex_unlock(&shared->mutex);
         villager_fight(villager);
     } else {

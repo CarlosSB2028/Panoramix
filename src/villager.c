@@ -49,8 +49,10 @@ int villager_drink(villager_t *villager)
     printf("Villager %d: I need a drink... I see %d servings left.\n",
         villager->id, shared->servings_left);
     if (shared->servings_left == 0) {
-        if (villager_refill(villager) == 1)
+        if (villager_refill(villager) == 1) {
+            pthread_mutex_unlock(&shared->mutex);
             return 1;
+        }
     }
     pthread_mutex_unlock(&shared->mutex);
     shared->servings_left--;

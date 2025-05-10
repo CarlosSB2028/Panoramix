@@ -36,7 +36,7 @@ int villager_fight(villager_t *villager)
     if (villager->nb_fights == 0)
         return 1;
     villager->nb_fights--;
-    printf("Villager %d: Take that roman scum ! Only %d left.\n",
+    printf("Villager %d: Take that roman scum! Only %d left.\n",
         villager->id, villager->nb_fights);
     return 0;
 }

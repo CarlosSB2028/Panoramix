@@ -17,6 +17,12 @@ Multithreaded C program simulating a Gaulish village: several villagers drink ma
 
 Synchronisation: one mutex protecting the pot, plus two semaphores (`druid_sem` to wake the druid, `pot_full_sem` to wake waiting villagers).
 
+## Assignment (summary)
+
+Simulate, in C, a village where villagers drink magic potion from a shared pot refilled by a druid (`./panoramix <nb_villagers> <pot_size> <nb_fights> <nb_refills>`, all values > 0, otherwise usage and exit 84). Each villager and the druid run in their own thread; the pot starts full; a villager takes a serving before each fight, wakes the druid when the pot is empty and waits for the refill; the druid refills at most `nb_refills` times, then stops; the program ends when all villagers are done. Mutexes and semaphores are mandatory and the exact messages (`Villager <id>: Going into battle!`, `Druid: I'm ready... but sleepy...`, etc.) are specified.
+
+Compared with the code: this matches the README above (one mutex, two semaphores, messages as specified, exit 84 on invalid arguments).
+
 ## Build and run
 
 ```bash
